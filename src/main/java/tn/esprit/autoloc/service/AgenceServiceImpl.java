@@ -104,15 +104,19 @@ public class AgenceServiceImpl extends GenericServiceImpl<Agence, Long> implemen
     @ReportBehavior(type = ReportType.LOGGER)
     public void controlerEffectif() {
         IAgenceReporter reporter = AgenceReporterFactory.createReport(this);
-        reporter.putHeader("Contrôle de l'effectif des agences");
+        reporter.putHeader("===== Début du contrôle de l'effectif des agences =====");
 
+        int incoherences = 0;
         for (AgenceVehiculesDTO agence : getRepository().findAllAvecNombreVehiculesEtEmployes()) {
             if (!agence.effectifCoherent()) {
+                incoherences++;
                 reporter.putEffectif("Agence #" + agence.idAgence() + " - " + agence.nom()
                         + " : effectif déclaré " + agence.effectif()
                         + ", employés réels " + agence.nbEmployes());
             }
         }
+
+        reporter.putFooter("===== Fin du contrôle : " + incoherences + " incohérence(s) =====");
     }
 
     // Hybride : l'en-tête part dans les journaux, le total est retourné à l'appelant

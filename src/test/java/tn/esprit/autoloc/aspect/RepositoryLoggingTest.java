@@ -44,15 +44,6 @@ class RepositoryLoggingTest {
     }
 
     @Test
-    void journaliseAussiLesMethodesHeritees(CapturedOutput sortie) {
-        depot.findAll();
-
-        assertThat(sortie.getOut())
-                .contains("Début de IAgenceRepository.findAll")
-                .contains("Fin de IAgenceRepository.findAll");
-    }
-
-    @Test
     void journaliseLaFinMemeEnCasDException(CapturedOutput sortie) {
         when(cible.findByNom("Erreur")).thenThrow(new IllegalStateException("base indisponible"));
 

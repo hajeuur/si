@@ -4,8 +4,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import tn.esprit.autoloc.Utils;
 import tn.esprit.autoloc.domain.Agence;
+import tn.esprit.autoloc.exception.MultiChoicesException;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
+import tn.esprit.autoloc.repository.dto.AgenceVehiculesDTO;
 
 import java.util.List;
 
@@ -51,6 +53,7 @@ public class BasicAgenceServiceImpl implements IAgenceService {
         existante.setTelephone(agence.getTelephone());
         existante.setAdresse(agence.getAdresse());
         existante.setVille(agence.getVille());
+        existante.setEffectif(agence.getEffectif());
 
         return repository.save(existante);
     }
@@ -69,6 +72,25 @@ public class BasicAgenceServiceImpl implements IAgenceService {
         return agence.getVehicules() != null && !agence.getVehicules().isEmpty();
     }
 
+    @Override
+    public Agence findByNom(String nom) {
+        List<Agence> agences = repository.findByNom(nom);
+        if (agences.isEmpty()) {
+            throw new ResourceNotFoundException("Agence", "le nom", nom);
+        }
+        if (agences.size() > 1) {
+            throw new MultiChoicesException("Agence", "le nom", nom);
+        }
+        return agences.get(0);
+    }
 
+    @Override
+    public List<Agence> findByAdresseContaining(String adresse) {
+        return repository.findByAdresseContaining(adresse);
+    }
 
+    @Override
+    public List<AgenceVehiculesDTO> findAllAvecNombreVehicules() {
+        return repository.findAllAvecNombreVehicules();
+    }
 }
